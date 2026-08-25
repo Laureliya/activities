@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Everyday Actions — Interactive Practice</title>
+<style>
+*{box-sizing:border-box} body{margin:0;font-family:Arial,sans-serif;background:#f5f7fc;color:#20314d}
+.wrap{max-width:980px;margin:auto;padding:22px 14px 50px}
+.hero,.card{background:white;border:1px solid #dfe7f3;border-radius:24px;box-shadow:0 12px 28px #27426d12}
+.hero{padding:25px;background:linear-gradient(135deg,#fff,#f1f5ff)}
+h1{margin:0;color:#18366f;font-size:38px}.sub{margin-top:7px;color:#68768e}
+.pills{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}.pill{background:#edf3ff;border-radius:999px;padding:8px 12px;font-weight:800;color:#315fc5}
+.card{padding:23px;margin-top:18px}.top{display:flex;justify-content:space-between;gap:10px}.section{font-weight:900;color:#7654c8}.count{color:#7b8798}
+.prompt{font-size:25px;font-weight:900;margin:24px 0 8px}.hint{color:#68768e;min-height:24px}
+.choices{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:18px}
+.choice{border:2px solid #e1e7f0;background:#fff;border-radius:14px;padding:14px;font-size:16px;font-weight:800;cursor:pointer}
+.choice:hover{border-color:#8da9e8}.ok{background:#e9f8ef!important;border-color:#64b983!important;color:#167044}.bad{background:#fff0f1!important;border-color:#e58d96!important;color:#b53b47}
+.input{width:100%;margin-top:16px;border:2px solid #dbe4f2;border-radius:14px;padding:14px;font-size:18px}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}.btn{border:0;border-radius:12px;padding:11px 17px;font-weight:900;cursor:pointer}.primary{background:#315fc5;color:white}.next{background:#18366f;color:white;display:none}.secondary{background:#edf1f7;color:#40506b}
+.feedback{min-height:30px;margin-top:13px;font-weight:850}.good{color:#18814a}.err{color:#ba3e49}.pron{display:none;margin-top:16px;padding:16px;border-radius:17px;background:linear-gradient(135deg,#eef8ff,#f4efff);border:1px solid #d6e3f5}.pronTitle{font-size:13px;font-weight:900;color:#6d57bb;text-transform:uppercase;letter-spacing:.04em}.pronPhrase{font-size:25px;font-weight:950;color:#17366f;margin:7px 0 12px}.pronBtns{display:flex;gap:8px;flex-wrap:wrap}.audio{background:#1a9f97;color:#fff}.slow{background:#eef1ff;color:#4e60b8}.speak{background:#7a55c7;color:#fff}.speechResult{min-height:24px;margin-top:10px;font-weight:800;color:#64728a}
+.progress{height:9px;background:#e8edf5;border-radius:20px;overflow:hidden;margin-top:18px}.bar{height:100%;background:linear-gradient(90deg,#315fc5,#7855c8)}
+.bank{display:flex;flex-wrap:wrap;gap:8px;margin-top:15px}.word{padding:10px 12px;background:#f3efff;border:1px solid #d9ccff;border-radius:11px;font-weight:800;cursor:pointer}
+.summary{text-align:center;display:none}.score{font-size:50px;font-weight:950;color:#315fc5}
+.small{font-size:14px;color:#758197}
+@media(max-width:650px){h1{font-size:30px}.choices{grid-template-columns:1fr}.prompt{font-size:21px}}
+</style></head>
+<body><main class="wrap">
+<section class="hero">
+<h1>EVERYDAY ACTIONS</h1>
+<div class="sub">Интерактивная тренировка по глаголам с последней карточки</div>
+<div class="pills"><span class="pill">40 expressions</span><span class="pill">English ↔ Russian</span><span class="pill">Sentences</span></div>
+</section>
+
+<section class="card" id="game">
+<div class="top"><div class="section" id="section"></div><div class="count" id="count"></div></div>
+<div class="prompt" id="prompt"></div><div class="hint" id="hint"></div>
+<div class="choices" id="choices"></div>
+<input class="input" id="input" style="display:none" autocomplete="off">
+<div class="bank" id="bank" style="display:none"></div>
+<div class="actions"><button class="btn primary" id="check" style="display:none">Проверить</button><button class="btn secondary" id="show" style="display:none">Подсказка</button><button class="btn next" id="next">Следующее →</button></div>
+<div class="feedback" id="feedback"></div>
+<div class="pron" id="pron">
+  <div class="pronTitle">Pronunciation • Listen and repeat</div>
+  <div class="pronPhrase" id="pronPhrase"></div>
+  <div class="pronBtns">
+    <button class="btn audio" id="listen">🔊 Listen</button>
+    <button class="btn slow" id="slow">🐢 Slow</button>
+    <button class="btn speak" id="speak">🎤 Say it</button>
+  </div>
+  <div class="speechResult" id="speechResult">Послушай и повтори фразу два раза.</div>
+</div>
+<div class="progress"><div class="bar" id="bar"></div></div>
+</section>
+
+<section class="card summary" id="summary">
+<div class="score" id="score"></div><h2>Готово!</h2><p id="result"></p>
+<div style="margin:18px auto;max-width:650px;padding:18px;border-radius:18px;background:#f7f4ff;border:1px solid #ddd3ff;text-align:left">
+  <div style="font-weight:950;color:#7654c8;font-size:18px">🎤 SPEAKING CHALLENGE</div>
+  <p class="small">Нажми «Новое слово», сначала произнеси выражение сам, затем проверь себя через Listen.</p>
+  <div style="font-size:16px;color:#6b778c" id="speakRu"></div>
+  <div style="font-size:28px;font-weight:950;color:#17366f;margin:8px 0" id="speakEn">••••••</div>
+  <div class="actions">
+    <button class="btn secondary" id="newSpeak">Новое слово</button>
+    <button class="btn audio" id="speakListen">🔊 Listen</button>
+    <button class="btn slow" id="speakSlow">🐢 Slow</button>
+    <button class="btn speak" id="speakMic">🎤 Say it</button>
+  </div>
+  <div class="speechResult" id="speakResult"></div>
+</div>
+<button class="btn primary" onclick="location.reload()">Пройти ещё раз</button>
+</section>
+</main>
+<script>
+const V=[{"en": "get up", "ru": "вставать"}, {"en": "brush my teeth", "ru": "чистить зубы"}, {"en": "take a shower", "ru": "принимать душ"}, {"en": "get dressed", "ru": "одеваться"}, {"en": "have breakfast", "ru": "завтракать"}, {"en": "go to school", "ru": "ходить / идти в школу"}, {"en": "study", "ru": "учиться"}, {"en": "answer", "ru": "отвечать"}, {"en": "read", "ru": "читать"}, {"en": "write", "ru": "писать"}, {"en": "listen", "ru": "слушать"}, {"en": "talk", "ru": "разговаривать"}, {"en": "watch TV", "ru": "смотреть телевизор"}, {"en": "play computer games", "ru": "играть в компьютерные игры"}, {"en": "use my phone", "ru": "пользоваться телефоном"}, {"en": "go shopping", "ru": "ходить за покупками"}, {"en": "cook", "ru": "готовить"}, {"en": "wash the dishes", "ru": "мыть посуду"}, {"en": "do the laundry", "ru": "стирать"}, {"en": "clean", "ru": "убирать"}, {"en": "iron", "ru": "гладить"}, {"en": "make the bed", "ru": "заправлять кровать"}, {"en": "take out the trash", "ru": "выносить мусор"}, {"en": "water the plants", "ru": "поливать растения"}, {"en": "ride a bike", "ru": "кататься на велосипеде"}, {"en": "run", "ru": "бегать"}, {"en": "play football", "ru": "играть в футбол"}, {"en": "play the guitar", "ru": "играть на гитаре"}, {"en": "draw", "ru": "рисовать"}, {"en": "take photos", "ru": "фотографировать"}, {"en": "dance", "ru": "танцевать"}, {"en": "swim", "ru": "плавать"}, {"en": "sleep", "ru": "спать"}, {"en": "have lunch", "ru": "обедать"}, {"en": "have dinner", "ru": "ужинать"}, {"en": "have a meal together", "ru": "есть вместе"}, {"en": "do homework", "ru": "делать домашнее задание"}, {"en": "relax", "ru": "отдыхать"}, {"en": "exercise", "ru": "заниматься спортом"}, {"en": "go to bed", "ru": "ложиться спать"}], C=[{"s": "I ___ at seven o'clock every morning.", "a": "get up"}, {"s": "I ___ after breakfast and before bed.", "a": "brush my teeth"}, {"s": "I ___ in the bathroom every morning.", "a": "take a shower"}, {"s": "I ___ before I go to school.", "a": "get dressed"}, {"s": "I ___ in the morning.", "a": "have breakfast"}, {"s": "I ___ from Monday to Friday.", "a": "go to school"}, {"s": "We ___ English at school.", "a": "study"}, {"s": "I ___ the teacher's question.", "a": "answer"}, {"s": "I ___ books in the evening.", "a": "read"}, {"s": "I ___ in my notebook.", "a": "write"}, {"s": "I ___ to music after school.", "a": "listen"}, {"s": "I ___ to my friends at school.", "a": "talk"}, {"s": "I sometimes ___ in the evening.", "a": "watch TV"}, {"s": "I ___ after I finish my homework.", "a": "play computer games"}, {"s": "I ___ to call my friends.", "a": "use my phone"}, {"s": "We ___ for food at the weekend.", "a": "go shopping"}, {"s": "My parents ___ dinner in the kitchen.", "a": "cook"}, {"s": "I ___ after dinner.", "a": "wash the dishes"}, {"s": "We ___ at the weekend.", "a": "do the laundry"}, {"s": "I ___ my room every Saturday.", "a": "clean"}, {"s": "My mum can ___ clothes.", "a": "iron"}, {"s": "I ___ after I get up.", "a": "make the bed"}, {"s": "I ___ when the bin is full.", "a": "take out the trash"}, {"s": "I ___ twice a week.", "a": "water the plants"}, {"s": "I ___ in the park.", "a": "ride a bike"}, {"s": "I ___ in the park for exercise.", "a": "run"}, {"s": "We ___ after school.", "a": "play football"}, {"s": "I can ___ in my music lesson.", "a": "play the guitar"}, {"s": "I like to ___ pictures.", "a": "draw"}, {"s": "I ___ when I visit beautiful places.", "a": "take photos"}, {"s": "I ___ when I hear my favourite music.", "a": "dance"}, {"s": "I ___ in the swimming pool.", "a": "swim"}, {"s": "I ___ at night.", "a": "sleep"}, {"s": "I ___ at school at one o'clock.", "a": "have lunch"}, {"s": "We ___ in the evening.", "a": "have dinner"}, {"s": "My family and I ___ at the table.", "a": "have a meal together"}, {"s": "I ___ after school.", "a": "do homework"}, {"s": "I ___ after a busy day.", "a": "relax"}, {"s": "I ___ to stay healthy.", "a": "exercise"}, {"s": "I ___ at about ten o'clock.", "a": "go to bed"}], $=x=>document.getElementById(x);
+let tasks=[], n=0, score=0, done=false;
+let currentPron="", speakItem=null;
+
+function sayEnglish(text, rate=0.88){
+  if(!("speechSynthesis" in window)) return;
+  speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(text);
+  u.lang="en-US"; u.rate=rate; u.pitch=1;
+  const voices=speechSynthesis.getVoices();
+  const v=voices.find(x=>/^en-(GB|US)/.test(x.lang)) || voices.find(x=>x.lang && x.lang.startsWith("en"));
+  if(v) u.voice=v;
+  speechSynthesis.speak(u);
+}
+function normalizeSpeech(s){
+  return (s||"").toLowerCase()
+    .replace(/[.,!?]/g,"").replace(/’/g,"'")
+    .replace(/\s+/g," ").trim();
+}
+function showPronunciation(text){
+  currentPron=text;
+  $("pronPhrase").textContent=text;
+  $("pron").style.display="block";
+  $("speechResult").textContent="Послушай и повтори фразу два раза.";
+}
+function hidePronunciation(){
+  $("pron").style.display="none"; $("speechResult").textContent="";
+}
+function speechCheck(target, outputEl){
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){
+    outputEl.textContent="Распознавание речи не поддерживается в этом браузере. Используй Listen и повтори вслух.";
+    return;
+  }
+  const r=new SR(); r.lang="en-US"; r.interimResults=false; r.maxAlternatives=3;
+  outputEl.textContent="Говори…";
+  r.onresult=e=>{
+    const heard=[...e.results[0]].map(x=>x.transcript);
+    const ok=heard.some(x=>normalizeSpeech(x)===normalizeSpeech(target));
+    outputEl.textContent=ok ? "✓ Отлично! Фраза распознана правильно." : "Я услышал: “"+heard[0]+"”. Послушай ещё раз и повтори.";
+    outputEl.style.color=ok?"#18814a":"#ba3e49";
+  };
+  r.onerror=()=>{outputEl.textContent="Не удалось распознать. Попробуй ещё раз или используй Listen.";outputEl.style.color="#ba3e49"};
+  r.start();
+}
+
+function sample(arr,k,exclude){let a=arr.filter(x=>x!==exclude);a.sort(()=>Math.random()-.5);return a.slice(0,k)}
+// 10 RU→EN choice
+V.slice(0,10).forEach(v=>tasks.push({type:"mc",sec:"1. Remember the verb",p:v.ru,h:"Выбери английское выражение.",a:v.en,opts:[v.en,...sample(V.map(x=>x.en),3,v.en)]}));
+// 10 EN→RU choice
+V.slice(10,20).forEach(v=>tasks.push({type:"mc",sec:"2. Understand the meaning",p:v.en,h:"Выбери перевод.",a:v.ru,opts:[v.ru,...sample(V.map(x=>x.ru),3,v.ru)]}));
+// 15 sentence choices
+C.slice(20,35).forEach(c=>tasks.push({type:"mc",sec:"3. Complete the sentence",p:c.s,h:"Какое выражение подходит по смыслу?",a:c.a,opts:[c.a,...sample(V.map(x=>x.en),3,c.a)]}));
+// 5 typed recall
+V.slice(35,40).forEach(v=>tasks.push({type:"type",sec:"4. Write it yourself",p:v.ru,h:"Напиши выражение по-английски.",a:v.en}));
+
+function shuffle(a){return [...a].sort(()=>Math.random()-.5)}
+function render(){
+ let t=tasks[n]; done=false;
+ $("section").textContent=t.sec;$("count").textContent=(n+1)+" / "+tasks.length;$("prompt").textContent=t.p;$("hint").textContent=t.h;
+ $("feedback").textContent="";$("feedback").className="feedback";$("next").style.display="none";hidePronunciation();$("bar").style.width=(n/tasks.length*100)+"%";
+ $("choices").innerHTML="";$("input").style.display="none";$("check").style.display="none";$("show").style.display="none";$("bank").style.display="none";
+ if(t.type==="mc"){
+   $("choices").style.display="grid";
+   shuffle(t.opts).forEach(o=>{let b=document.createElement("button");b.className="choice";b.textContent=o;b.onclick=()=>choose(b,o,t);$("choices").appendChild(b)})
+ } else {
+   $("choices").style.display="none";$("input").style.display="block";$("input").value="";$("check").style.display="inline-block";$("show").style.display="inline-block";setTimeout(()=>$("input").focus(),50)
+ }
+}
+function choose(b,o,t){
+ if(done)return;done=true;[...$("choices").children].forEach(x=>x.disabled=true);
+ if(o===t.a){b.classList.add("ok");score++;$("feedback").textContent="✓ Правильно!";$("feedback").className="feedback good"}
+ else{b.classList.add("bad");[...$("choices").children].find(x=>x.textContent===t.a)?.classList.add("ok");$("feedback").textContent="Правильно: "+t.a;$("feedback").className="feedback err"}
+ $("next").style.display="inline-block"; showPronunciation(t.a)
+}
+$("check").onclick=()=>{
+ if(done)return; let t=tasks[n],val=$("input").value.trim().toLowerCase().replace(/\s+/g," ");
+ if(!val)return;
+ done=true;
+ if(val===t.a.toLowerCase()){score++;$("feedback").textContent="✓ Правильно! "+t.a;$("feedback").className="feedback good"}
+ else{$("feedback").textContent="Правильно: "+t.a;$("feedback").className="feedback err"}
+ $("input").disabled=true;$("next").style.display="inline-block";showPronunciation(t.a)
+};
+$("show").onclick=()=>{let a=tasks[n].a;$("feedback").textContent="Подсказка: "+a[0]+"…  ("+a.split(" ").length+" word(s))";$("feedback").className="feedback"};
+$("listen").onclick=()=>sayEnglish(currentPron,0.88);
+$("slow").onclick=()=>sayEnglish(currentPron,0.62);
+$("speak").onclick=()=>speechCheck(currentPron,$("speechResult"));
+$("input").onkeydown=e=>{if(e.key==="Enter")$("check").click()};
+function newSpeakingItem(){
+  speakItem=V[Math.floor(Math.random()*V.length)];
+  $("speakRu").textContent=speakItem.ru;
+  $("speakEn").textContent="••••••";
+  $("speakResult").textContent="Сначала скажи по-английски сам. Потом нажми Listen.";
+  $("speakResult").style.color="#64728a";
+}
+$("newSpeak").onclick=newSpeakingItem;
+$("speakListen").onclick=()=>{if(!speakItem)newSpeakingItem();$("speakEn").textContent=speakItem.en;sayEnglish(speakItem.en,0.88)};
+$("speakSlow").onclick=()=>{if(!speakItem)newSpeakingItem();$("speakEn").textContent=speakItem.en;sayEnglish(speakItem.en,0.62)};
+$("speakMic").onclick=()=>{if(!speakItem)newSpeakingItem();$("speakEn").textContent=speakItem.en;speechCheck(speakItem.en,$("speakResult"))};
+
+$("next").onclick=()=>{if(n<tasks.length-1){n++;$("input").disabled=false;render()}else{$("game").style.display="none";$("summary").style.display="block";$("score").textContent=score+" / "+tasks.length;$("result").textContent=score>=36?"Отлично — слова уже хорошо запоминаются!":score>=28?"Хорошо. Стоит повторить слова, где были ошибки.":"Лучше пройти тренажёр ещё раз — после второго круга будет заметно легче.";newSpeakingItem()}};
+render();
+</script>
+</body></html>
